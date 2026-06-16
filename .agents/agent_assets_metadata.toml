@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "3n_VeCyXBGd_wUhQOJmNp"
+uri = "file://artifacts/asian-crunch/public/products/pocky-matcha.png"
+type = "image"
+title = "Matcha Pocky Box"
+
+[[generated]]
+id = "AhDVvp4FyuvCSO4TNL5lH"
+uri = "file://artifacts/asian-crunch/public/products/korean-ramen.png"
+type = "image"
+title = "Spicy Korean Ramen"
+
+[[generated]]
+id = "s06Gek7ybWbihBQoPXOLU"
+uri = "file://artifacts/asian-crunch/public/products/white-rabbit.png"
+type = "image"
+title = "White Rabbit Candy"
+
+[[generated]]
+id = "J7ZG-oV81MApBCthX79LB"
+uri = "file://artifacts/asian-crunch/public/products/boba-tea.png"
+type = "image"
+title = "Boba Milk Tea Can"
+
+[[generated]]
+id = "jIirhxxd1IS-iYuPucNtt"
+uri = "file://artifacts/asian-crunch/public/products/tteokbokki.png"
+type = "image"
+title = "Tteokbokki Cup"
+
+[[generated]]
+id = "G4yZyQNAqY5Z02yp37AMm"
+uri = "file://artifacts/asian-crunch/public/products/chips.png"
+type = "image"
+title = "Japanese Potato Chips"
+
+[[generated]]
+id = "BTtEb2p4jPQCZ0WZGCUWa"
+uri = "file://artifacts/asian-crunch/public/products/mochi.png"
+type = "image"
+title = "Mochi Dessert Box"
+
+[[generated]]
+id = "S0zeiVGY1MWiIRCYIN7XY"
+uri = "file://artifacts/asian-crunch/public/products/hello-panda.png"
+type = "image"
+title = "Hello Panda Biscuits"
+
+[[generated]]
+id = "J5aNppYhCNRP_tBudB0x_"
+uri = "file://artifacts/asian-crunch/public/products/ramune.png"
+type = "image"
+title = "Ramune Soda Bottle"
+
+[[generated]]
+id = "gRwB5FM2vdEIBxYYyrh_x"
+uri = "file://artifacts/asian-crunch/public/products/shrimp-crackers.png"
+type = "image"
+title = "Shrimp Crackers"
