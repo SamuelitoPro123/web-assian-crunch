@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { PRODUCT_DATA, formatLempiras } from "@/lib/data";
 import { Button } from "@/components/ui/button";
-import { Filter, Search, ShoppingCart, Check } from "lucide-react";
+import { Filter, Search, ShoppingCart, Check, X, Info } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useCart } from "@/contexts/CartContext";
 
@@ -11,6 +11,7 @@ export default function Products() {
   const [filterCountry, setFilterCountry] = useState<string>("All");
   const [search, setSearch] = useState("");
   const [addedIds, setAddedIds] = useState<Set<number>>(new Set());
+  const [detailProduct, setDetailProduct] = useState<typeof PRODUCT_DATA[0] | null>(null);
   const { addItem } = useCart();
 
   const categories = ["All", "Snacks", "Dulces", "Bebidas"];
@@ -19,7 +20,9 @@ export default function Products() {
   const filteredProducts = PRODUCT_DATA.filter((p) => {
     const matchCat = filterCategory === "All" || p.category === filterCategory;
     const matchCountry = filterCountry === "All" || p.country === filterCountry;
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
+    const matchSearch =
+      p.name.toLowerCase().includes(search.toLowerCase()) ||
+      p.description.toLowerCase().includes(search.toLowerCase());
     return matchCat && matchCountry && matchSearch;
   });
 
@@ -38,6 +41,58 @@ export default function Products() {
 
   return (
     <div className="min-h-screen bg-background pt-24 pb-20">
+      {/* Quick-view modal */}
+      <AnimatePresence>
+        {detailProduct && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[90] flex items-center justify-center p-4"
+            style={{ background: "rgba(0,0,0,0.75)", backdropFilter: "blur(6px)" }}
+            onClick={() => setDetailProduct(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-card border border-white/10 rounded-3xl overflow-hidden max-w-md w-full shadow-2xl"
+            >
+              <div className="aspect-video bg-black/40 flex items-center justify-center p-8">
+                <img
+                  src={detailProduct.img}
+                  alt={detailProduct.name}
+                  className="max-h-48 object-contain"
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/logo.jpeg"; }}
+                />
+              </div>
+              <div className="p-6 space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-secondary text-xs font-bold uppercase tracking-wide">{detailProduct.category} · {detailProduct.country}</p>
+                    <h3 className="text-white font-display text-xl font-bold mt-1">{detailProduct.name}</h3>
+                  </div>
+                  <button onClick={() => setDetailProduct(null)} className="text-muted-foreground hover:text-white mt-1">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <p className="text-muted-foreground text-sm leading-relaxed">{detailProduct.description}</p>
+                <div className="flex items-center justify-between pt-2 border-t border-white/5">
+                  <span className="text-2xl font-black text-white">{formatLempiras(detailProduct.price)}</span>
+                  <Button
+                    onClick={() => { handleAdd(detailProduct); setDetailProduct(null); }}
+                    className="bg-primary hover:bg-primary/90 text-white rounded-full font-bold gap-2"
+                  >
+                    <ShoppingCart className="w-4 h-4" /> Agregar al carrito
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Header */}
       <div className="bg-card py-16 border-b border-white/5 mb-12">
         <div className="container mx-auto px-4 text-center">
@@ -54,7 +109,7 @@ export default function Products() {
             transition={{ delay: 0.1 }}
             className="text-muted-foreground text-lg max-w-2xl mx-auto"
           >
-            Explora más de 500 productos asiáticos. Desde lo más dulce hasta lo más picante.
+            Más de {PRODUCT_DATA.length} productos asiáticos auténticos. Desde lo más dulce hasta lo más picante.
           </motion.p>
         </div>
       </div>
@@ -67,21 +122,19 @@ export default function Products() {
               <Filter className="w-5 h-5 text-primary" /> Filtros
             </div>
             <div className="space-y-6">
-              <div>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Buscar snacks..."
-                    className="pl-9 bg-background border-white/10"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    data-testid="input-search-products"
-                  />
-                </div>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar snacks..."
+                  className="pl-9 bg-background border-white/10"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  data-testid="input-search-products"
+                />
               </div>
               <div>
                 <h3 className="font-medium text-white mb-3">Categorías</h3>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {categories.map((cat) => (
                     <button
                       key={cat}
@@ -100,7 +153,7 @@ export default function Products() {
               </div>
               <div>
                 <h3 className="font-medium text-white mb-3">País de Origen</h3>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {countries.map((country) => (
                     <button
                       key={country}
@@ -117,6 +170,14 @@ export default function Products() {
                   ))}
                 </div>
               </div>
+              {(filterCategory !== "All" || filterCountry !== "All" || search) && (
+                <button
+                  onClick={() => { setFilterCategory("All"); setFilterCountry("All"); setSearch(""); }}
+                  className="text-xs text-primary hover:underline w-full text-left"
+                >
+                  Limpiar filtros
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -125,7 +186,8 @@ export default function Products() {
         <div className="lg:w-3/4">
           <div className="mb-6 flex justify-between items-center">
             <p className="text-muted-foreground">
-              Mostrando <span className="text-white font-bold">{filteredProducts.length}</span> productos
+              Mostrando <span className="text-white font-bold">{filteredProducts.length}</span> de{" "}
+              <span className="text-white font-bold">{PRODUCT_DATA.length}</span> productos
             </p>
           </div>
 
@@ -149,8 +211,8 @@ export default function Products() {
                     key={product.id}
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: i * 0.05 }}
-                    className="group relative bg-card border border-card-border rounded-2xl overflow-hidden hover:border-primary/50 transition-colors flex flex-col"
+                    transition={{ delay: i * 0.04 }}
+                    className="group relative bg-card border border-white/5 rounded-2xl overflow-hidden hover:border-primary/40 transition-all flex flex-col"
                     data-testid={`card-product-${product.id}`}
                   >
                     <div className="aspect-square bg-black/40 p-6 relative overflow-hidden flex items-center justify-center">
@@ -165,11 +227,24 @@ export default function Products() {
                           {product.country}
                         </span>
                       </div>
+                      {/* Quick view button */}
+                      <button
+                        onClick={() => setDetailProduct(product)}
+                        className="absolute bottom-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity bg-white/10 backdrop-blur-sm border border-white/20 rounded-full p-2 text-white hover:bg-white/20"
+                        title="Ver detalle"
+                      >
+                        <Info className="w-4 h-4" />
+                      </button>
                     </div>
                     <div className="p-5 flex flex-col flex-grow">
                       <p className="text-secondary font-medium text-xs mb-1">{product.category}</p>
-                      <h3 className="text-lg font-bold text-white mb-3 line-clamp-2 flex-grow">{product.name}</h3>
-                      <div className="flex items-center justify-between mt-auto pt-4 border-t border-white/5">
+                      <h3 className="text-base font-bold text-white mb-2 line-clamp-2 leading-snug flex-grow">
+                        {product.name}
+                      </h3>
+                      <p className="text-muted-foreground text-xs leading-relaxed line-clamp-2 mb-3">
+                        {product.description}
+                      </p>
+                      <div className="flex items-center justify-between mt-auto pt-3 border-t border-white/5">
                         <span className="text-xl font-black text-white">{formatLempiras(product.price)}</span>
                         <Button
                           size="sm"

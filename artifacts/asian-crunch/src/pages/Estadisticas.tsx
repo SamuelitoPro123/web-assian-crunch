@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { BarChart3, Users, ShoppingBag, DollarSign, Eye, TrendingUp, Globe, RefreshCw } from "lucide-react";
+import { useLocation } from "wouter";
+import { BarChart3, Users, ShoppingBag, DollarSign, Eye, TrendingUp, Globe, RefreshCw, ShieldAlert } from "lucide-react";
 import { getSiteStats, SiteStats } from "@/lib/stats";
 import { formatLempiras } from "@/lib/data";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 
 const PAGE_LABELS: Record<string, string> = {
   "/": "Inicio",
@@ -51,17 +53,45 @@ function StatCard({
 }
 
 export default function Estadisticas() {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const [stats, setStats] = useState<SiteStats | null>(null);
+
+  useEffect(() => {
+    if (!user || !user.isAdmin) {
+      setLocation("/");
+    }
+  }, [user, setLocation]);
 
   function load() {
     setStats(getSiteStats());
   }
 
   useEffect(() => {
+    if (!user?.isAdmin) return;
     load();
     const interval = setInterval(load, 10000);
     return () => clearInterval(interval);
-  }, []);
+  }, [user]);
+
+  if (!user || !user.isAdmin) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center p-8 bg-card border border-white/10 rounded-3xl max-w-sm mx-4"
+        >
+          <ShieldAlert className="w-16 h-16 text-primary mx-auto mb-4" />
+          <h2 className="font-display text-2xl font-bold text-white mb-2">Acceso Restringido</h2>
+          <p className="text-muted-foreground mb-6">Esta sección es exclusiva para administradores.</p>
+          <Button onClick={() => setLocation("/")} className="bg-primary text-white rounded-full">
+            Volver al Inicio
+          </Button>
+        </motion.div>
+      </div>
+    );
+  }
 
   if (!stats) return null;
 
@@ -83,7 +113,9 @@ export default function Estadisticas() {
                 <BarChart3 className="w-7 h-7 text-primary" />
                 <h1 className="font-display text-4xl font-bold text-white">Estadísticas del Sitio</h1>
               </div>
-              <p className="text-muted-foreground">Panel de análisis en tiempo real · Asian Crunch</p>
+              <p className="text-muted-foreground">
+                Panel de análisis en tiempo real · Solo visible para administradores
+              </p>
             </div>
             <Button
               onClick={load}
@@ -111,7 +143,7 @@ export default function Estadisticas() {
             icon={Users}
             label="Usuarios Registrados"
             value={stats.totalUsers.toLocaleString()}
-            sub="Cuentas activas"
+            sub="Sin contar administradores"
             color="bg-blue-600"
             delay={0.05}
           />
@@ -128,7 +160,7 @@ export default function Estadisticas() {
             label="Ingresos Totales"
             value={formatLempiras(stats.revenue)}
             sub="Ventas acumuladas"
-            color="bg-secondary"
+            color="bg-yellow-600"
             delay={0.15}
           />
         </div>
@@ -146,7 +178,7 @@ export default function Estadisticas() {
               <h2 className="font-display text-xl font-bold text-white">Páginas Más Visitadas</h2>
             </div>
             {stats.topPages.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Aún no hay datos de visitas.</p>
+              <p className="text-muted-foreground text-sm">Navega el sitio para generar datos.</p>
             ) : (
               <div className="space-y-4">
                 {stats.topPages.map((p, i) => (
@@ -162,7 +194,7 @@ export default function Estadisticas() {
                         initial={{ width: 0 }}
                         animate={{ width: `${(p.views / maxViews) * 100}%` }}
                         transition={{ delay: 0.3 + i * 0.05, duration: 0.6 }}
-                        className="h-2 rounded-full bg-gradient-to-r from-primary to-secondary"
+                        className="h-2 rounded-full bg-gradient-to-r from-primary to-yellow-500"
                       />
                     </div>
                   </div>
@@ -179,8 +211,8 @@ export default function Estadisticas() {
             className="bg-card border border-white/5 rounded-2xl p-6"
           >
             <div className="flex items-center gap-2 mb-6">
-              <TrendingUp className="w-5 h-5 text-secondary" />
-              <h2 className="font-display text-xl font-bold text-white">Actividad Reciente (30 días)</h2>
+              <TrendingUp className="w-5 h-5 text-yellow-400" />
+              <h2 className="font-display text-xl font-bold text-white">Actividad Reciente</h2>
             </div>
             {stats.dailySessions.length === 0 ? (
               <p className="text-muted-foreground text-sm">Navega el sitio para generar datos.</p>
@@ -195,7 +227,9 @@ export default function Estadisticas() {
                       className="w-full rounded-t-sm bg-primary/70 hover:bg-primary transition-colors min-h-[4px]"
                       title={`${s.date}: ${s.count} visitas`}
                     />
-                    <span className="text-muted-foreground text-[8px] rotate-45 origin-left">{s.date.slice(0, 5)}</span>
+                    <span className="text-muted-foreground text-[8px] rotate-45 origin-left whitespace-nowrap">
+                      {s.date.slice(0, 5)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -215,8 +249,8 @@ export default function Estadisticas() {
             <h3 className="text-white font-semibold mb-1">Sobre estas estadísticas</h3>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Los datos se almacenan localmente en el navegador y se actualizan en tiempo real mientras los usuarios navegan el sitio.
-              Las vistas se registran por página visitada, los usuarios corresponden a cuentas creadas y los ingresos reflejan pedidos procesados.
-              Para análisis avanzados, integra Google Analytics o similar en producción.
+              Las vistas se registran por página visitada, los usuarios corresponden a cuentas creadas (sin administradores)
+              y los ingresos reflejan pedidos procesados. Para análisis avanzados, integra Google Analytics en producción.
             </p>
           </div>
         </motion.div>

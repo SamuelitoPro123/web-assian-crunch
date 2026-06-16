@@ -61,28 +61,30 @@ export function Navbar() {
           <div className="hidden lg:flex items-center gap-3">
             <MusicPlayer />
 
-            {/* Cart */}
-            <button
-              onClick={openCart}
-              className="relative flex items-center justify-center w-9 h-9 rounded-full bg-white/5 border border-white/10 text-foreground hover:text-secondary hover:border-secondary/50 transition-all"
-              data-testid="button-open-cart"
-            >
-              <ShoppingCart className="w-4 h-4" />
-              <AnimatePresence>
-                {count > 0 && (
-                  <motion.span
-                    key={count}
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-[9px] font-bold flex items-center justify-center rounded-full text-white"
-                  >
-                    {count > 9 ? "9+" : count}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
+            {/* Cart — hidden for admin */}
+            {!user?.isAdmin && (
+              <button
+                onClick={openCart}
+                className="relative flex items-center justify-center w-9 h-9 rounded-full bg-white/5 border border-white/10 text-foreground hover:text-secondary hover:border-secondary/50 transition-all"
+                data-testid="button-open-cart"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                <AnimatePresence>
+                  {count > 0 && (
+                    <motion.span
+                      key={count}
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-[9px] font-bold flex items-center justify-center rounded-full text-white"
+                    >
+                      {count > 9 ? "9+" : count}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </button>
+            )}
 
-            {/* User */}
+            {/* User menu */}
             {user ? (
               <div className="relative">
                 <button
@@ -90,10 +92,12 @@ export function Navbar() {
                   className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 hover:border-white/30 transition-all"
                   data-testid="button-user-menu"
                 >
-                  <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center ${user.isAdmin ? "bg-yellow-500" : "bg-primary"}`}>
                     <User className="w-3 h-3 text-white" />
                   </div>
-                  <span className="text-white text-sm font-medium">{user.name.split(" ")[0]}</span>
+                  <span className="text-white text-sm font-medium">
+                    {user.isAdmin ? "Admin" : user.name.split(" ")[0]}
+                  </span>
                 </button>
                 <AnimatePresence>
                   {userMenuOpen && (
@@ -101,21 +105,31 @@ export function Navbar() {
                       initial={{ opacity: 0, y: -8, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                      className="absolute right-0 top-full mt-2 w-48 bg-card border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+                      className="absolute right-0 top-full mt-2 w-52 bg-card border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
                       onMouseLeave={() => setUserMenuOpen(false)}
                     >
                       <div className="p-3 border-b border-white/10">
                         <p className="text-white text-sm font-semibold">{user.name}</p>
                         <p className="text-muted-foreground text-xs truncate">{user.email}</p>
+                        {user.isAdmin && (
+                          <span className="inline-block mt-1 text-[10px] font-bold text-yellow-400 bg-yellow-400/10 px-2 py-0.5 rounded-full">
+                            ADMINISTRADOR
+                          </span>
+                        )}
                       </div>
-                      <Link href="/estadisticas">
-                        <button
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-2 w-full px-4 py-2.5 text-sm text-white hover:bg-white/5 transition-colors"
-                        >
-                          <BarChart3 className="w-4 h-4 text-primary" /> Estadísticas
-                        </button>
-                      </Link>
+
+                      {/* Admin-only stats link */}
+                      {user.isAdmin && (
+                        <Link href="/estadisticas">
+                          <button
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex items-center gap-2 w-full px-4 py-2.5 text-sm text-white hover:bg-white/5 transition-colors"
+                          >
+                            <BarChart3 className="w-4 h-4 text-yellow-400" /> Estadísticas del Sitio
+                          </button>
+                        </Link>
+                      )}
+
                       <button
                         onClick={() => { logout(); setUserMenuOpen(false); }}
                         className="flex items-center gap-2 w-full px-4 py-2.5 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
@@ -138,31 +152,35 @@ export function Navbar() {
               </Button>
             )}
 
-            <Link href="/productos">
-              <Button
-                className="bg-primary text-white hover:bg-primary/90 font-semibold rounded-full px-6 shadow-[0_0_15px_rgba(220,38,38,0.5)]"
-                data-testid="button-buy-now"
-              >
-                Comprar Ahora
-              </Button>
-            </Link>
+            {!user?.isAdmin && (
+              <Link href="/productos">
+                <Button
+                  className="bg-primary text-white hover:bg-primary/90 font-semibold rounded-full px-6 shadow-[0_0_15px_rgba(220,38,38,0.5)]"
+                  data-testid="button-buy-now"
+                >
+                  Comprar Ahora
+                </Button>
+              </Link>
+            )}
           </div>
 
           {/* Mobile */}
           <div className="flex items-center gap-3 lg:hidden">
             <MusicPlayer />
-            <button
-              onClick={openCart}
-              className="relative text-foreground"
-              data-testid="button-mobile-cart"
-            >
-              <ShoppingCart className="w-5 h-5" />
-              {count > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-[9px] font-bold flex items-center justify-center rounded-full text-white">
-                  {count}
-                </span>
-              )}
-            </button>
+            {!user?.isAdmin && (
+              <button
+                onClick={openCart}
+                className="relative text-foreground"
+                data-testid="button-mobile-cart"
+              >
+                <ShoppingCart className="w-5 h-5" />
+                {count > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-[9px] font-bold flex items-center justify-center rounded-full text-white">
+                    {count}
+                  </span>
+                )}
+              </button>
+            )}
             <Button
               variant="ghost"
               size="icon"
@@ -199,14 +217,16 @@ export function Navbar() {
                   </span>
                 </Link>
               ))}
-              <Link href="/estadisticas">
-                <span
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2 text-lg font-medium py-2.5 px-3 rounded-xl text-foreground hover:bg-white/5 hover:text-white transition-colors"
-                >
-                  <BarChart3 className="w-5 h-5 text-primary" /> Estadísticas
-                </span>
-              </Link>
+              {user?.isAdmin && (
+                <Link href="/estadisticas">
+                  <span
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2 text-lg font-medium py-2.5 px-3 rounded-xl text-yellow-400 hover:bg-yellow-400/5 transition-colors"
+                  >
+                    <BarChart3 className="w-5 h-5" /> Estadísticas
+                  </span>
+                </Link>
+              )}
               <div className="flex gap-2 mt-3 pt-3 border-t border-white/10">
                 {user ? (
                   <Button
@@ -225,14 +245,16 @@ export function Navbar() {
                     <LogIn className="w-4 h-4" /> Iniciar Sesión
                   </Button>
                 )}
-                <Link href="/productos" className="flex-1">
-                  <Button
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full bg-primary text-white hover:bg-primary/90 font-bold rounded-full"
-                  >
-                    Comprar Ahora
-                  </Button>
-                </Link>
+                {!user?.isAdmin && (
+                  <Link href="/productos" className="flex-1">
+                    <Button
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full bg-primary text-white hover:bg-primary/90 font-bold rounded-full"
+                    >
+                      Comprar Ahora
+                    </Button>
+                  </Link>
+                )}
               </div>
             </div>
           </motion.div>

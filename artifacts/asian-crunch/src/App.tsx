@@ -12,6 +12,7 @@ import { InvoiceModal } from "@/components/cart/InvoiceModal";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { trackPageView } from "@/lib/stats";
+import { seedAdminUser } from "@/lib/auth";
 
 import Home from "@/pages/Home";
 import Products from "@/pages/Products";
@@ -22,6 +23,9 @@ import Terms from "@/pages/Terms";
 import Privacy from "@/pages/Privacy";
 import Estadisticas from "@/pages/Estadisticas";
 import NotFound from "@/pages/not-found";
+
+// Seed admin on module load (before first render)
+seedAdminUser();
 
 const queryClient = new QueryClient();
 

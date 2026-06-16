@@ -3,6 +3,7 @@ export interface User {
   name: string;
   email: string;
   password: string;
+  isAdmin: boolean;
   createdAt: string;
 }
 
@@ -11,6 +12,23 @@ function getUsers(): User[] {
     return JSON.parse(localStorage.getItem("ac_users") || "[]");
   } catch {
     return [];
+  }
+}
+
+export function seedAdminUser() {
+  const users = getUsers();
+  const adminEmail = "admin@asian.crunch";
+  if (!users.find((u) => u.email === adminEmail)) {
+    const admin: User = {
+      id: "admin-asian-crunch-fixed-id",
+      name: "Administrador",
+      email: adminEmail,
+      password: "123456",
+      isAdmin: true,
+      createdAt: new Date().toISOString(),
+    };
+    users.push(admin);
+    localStorage.setItem("ac_users", JSON.stringify(users));
   }
 }
 
@@ -25,6 +43,9 @@ export function getCurrentUser(): User | null {
 }
 
 export function registerUser(name: string, email: string, password: string): User | string {
+  if (email.toLowerCase() === "admin@asian.crunch") {
+    return "Este correo no está disponible.";
+  }
   const users = getUsers();
   if (users.find((u) => u.email.toLowerCase() === email.toLowerCase())) {
     return "Este correo ya está registrado.";
@@ -34,6 +55,7 @@ export function registerUser(name: string, email: string, password: string): Use
     name,
     email,
     password,
+    isAdmin: false,
     createdAt: new Date().toISOString(),
   };
   users.push(user);
@@ -58,7 +80,7 @@ export function logoutUser() {
 }
 
 export function getTotalUsers(): number {
-  return getUsers().length;
+  return getUsers().filter((u) => !u.isAdmin).length;
 }
 
 function bumpStat(key: string) {
