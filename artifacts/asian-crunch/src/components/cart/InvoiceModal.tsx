@@ -1,8 +1,21 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle, X, Download, Package, MapPin, Calendar } from "lucide-react";
+import { CheckCircle, X, Download, Package, MapPin, Calendar, CreditCard, Building2, Banknote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
-import { formatLempiras } from "@/lib/data";
+import { formatLempiras, COUNTRY_STYLES } from "@/lib/data";
+import { PaymentMethod } from "@/lib/cart";
+
+const PAYMENT_ICONS: Record<PaymentMethod, React.ReactNode> = {
+  card: <CreditCard className="w-4 h-4 text-blue-400" />,
+  transfer: <Building2 className="w-4 h-4 text-purple-400" />,
+  cash: <Banknote className="w-4 h-4 text-green-400" />,
+};
+
+const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  card: "Tarjeta de Crédito / Débito",
+  transfer: "Transferencia Bancaria",
+  cash: "Efectivo al Recibir",
+};
 
 export function InvoiceModal() {
   const { lastOrder, clearLastOrder } = useCart();
@@ -54,7 +67,7 @@ export function InvoiceModal() {
               >
                 <CheckCircle className="w-16 h-16 text-white mx-auto mb-3" />
               </motion.div>
-              <h2 className="font-display text-2xl font-bold text-white">Pedido Confirmado</h2>
+              <h2 className="font-display text-2xl font-bold text-white">¡Pedido Confirmado!</h2>
               <p className="text-white/80 text-sm mt-1">Tu orden ha sido procesada exitosamente</p>
               <div className="mt-4 bg-white/20 backdrop-blur-sm rounded-full px-4 py-1.5 inline-block">
                 <span className="text-white font-bold text-lg tracking-widest">{lastOrder.orderNumber}</span>
@@ -63,14 +76,14 @@ export function InvoiceModal() {
 
             {/* Invoice body */}
             <div className="p-6 space-y-5">
-              {/* Customer info */}
+              {/* Customer & Date */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-background rounded-xl p-4">
                   <div className="flex items-center gap-2 text-muted-foreground text-xs mb-2">
                     <Package className="w-3 h-3" /> CLIENTE
                   </div>
                   <p className="text-white font-semibold text-sm">{lastOrder.userName}</p>
-                  <p className="text-muted-foreground text-xs">{lastOrder.userEmail}</p>
+                  <p className="text-muted-foreground text-xs truncate">{lastOrder.userEmail}</p>
                 </div>
                 <div className="bg-background rounded-xl p-4">
                   <div className="flex items-center gap-2 text-muted-foreground text-xs mb-2">
@@ -78,6 +91,17 @@ export function InvoiceModal() {
                   </div>
                   <p className="text-white font-semibold text-sm">{formattedDate}</p>
                   <p className="text-green-400 text-xs font-medium mt-0.5">{lastOrder.status}</p>
+                </div>
+              </div>
+
+              {/* Payment method */}
+              <div className="bg-background rounded-xl p-4 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0">
+                  {PAYMENT_ICONS[lastOrder.paymentMethod]}
+                </div>
+                <div>
+                  <p className="text-white text-sm font-semibold">{PAYMENT_LABELS[lastOrder.paymentMethod]}</p>
+                  <p className="text-muted-foreground text-xs">{lastOrder.paymentDetail}</p>
                 </div>
               </div>
 
@@ -94,17 +118,23 @@ export function InvoiceModal() {
               <div>
                 <h3 className="text-white font-bold text-sm mb-3 uppercase tracking-wider">Productos</h3>
                 <div className="space-y-2">
-                  {lastOrder.items.map((item) => (
-                    <div key={item.id} className="flex justify-between items-center py-2 border-b border-white/5 last:border-0">
-                      <div className="flex-1">
-                        <p className="text-white text-sm font-medium">{item.name}</p>
-                        <p className="text-muted-foreground text-xs">{item.country} · x{item.quantity}</p>
+                  {lastOrder.items.map((item) => {
+                    const style = COUNTRY_STYLES[item.country] || COUNTRY_STYLES["Japón"];
+                    return (
+                      <div key={item.id} className="flex items-center gap-3 py-2 border-b border-white/5 last:border-0">
+                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${style.from} ${style.to} border ${style.border} flex items-center justify-center text-xl flex-shrink-0`}>
+                          {item.emoji}
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-white text-sm font-medium line-clamp-1">{item.name}</p>
+                          <p className="text-muted-foreground text-xs">{item.country} · x{item.quantity}</p>
+                        </div>
+                        <span className="text-white font-bold text-sm flex-shrink-0">
+                          {formatLempiras(item.price * item.quantity)}
+                        </span>
                       </div>
-                      <span className="text-white font-bold text-sm">
-                        {formatLempiras(item.price * item.quantity)}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
@@ -124,7 +154,7 @@ export function InvoiceModal() {
                 </div>
               </div>
 
-              {/* Logo watermark */}
+              {/* Logo */}
               <div className="flex items-center gap-3 py-3 border-t border-white/5">
                 <img src="/logo.jpeg" alt="Asian Crunch" className="w-10 h-10 object-contain rounded-full" />
                 <div>

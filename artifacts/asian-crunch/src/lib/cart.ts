@@ -5,8 +5,11 @@ export interface CartItem {
   country: string;
   category: string;
   img: string;
+  emoji: string;
   quantity: number;
 }
+
+export type PaymentMethod = "card" | "transfer" | "cash";
 
 export interface Order {
   id: string;
@@ -20,6 +23,8 @@ export interface Order {
   total: number;
   date: string;
   status: string;
+  paymentMethod: PaymentMethod;
+  paymentDetail: string;
 }
 
 export function getCart(): CartItem[] {
@@ -80,7 +85,9 @@ export function placeOrder(
   userId: string,
   userName: string,
   userEmail: string,
-  items: CartItem[]
+  items: CartItem[],
+  paymentMethod: PaymentMethod,
+  paymentDetail: string
 ): Order {
   const shipping = 80;
   const subtotal = cartTotal(items);
@@ -96,6 +103,8 @@ export function placeOrder(
     total: subtotal + shipping,
     date: new Date().toISOString(),
     status: "Confirmado",
+    paymentMethod,
+    paymentDetail,
   };
   const orders = getOrders();
   orders.push(order);

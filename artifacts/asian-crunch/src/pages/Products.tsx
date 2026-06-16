@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { PRODUCT_DATA, formatLempiras } from "@/lib/data";
+import { PRODUCT_DATA, formatLempiras, COUNTRY_STYLES } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Filter, Search, ShoppingCart, Check, X, Info } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -59,14 +59,15 @@ export default function Products() {
               onClick={(e) => e.stopPropagation()}
               className="bg-card border border-white/10 rounded-3xl overflow-hidden max-w-md w-full shadow-2xl"
             >
-              <div className="aspect-video bg-black/40 flex items-center justify-center p-8">
-                <img
-                  src={detailProduct.img}
-                  alt={detailProduct.name}
-                  className="max-h-48 object-contain"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/logo.jpeg"; }}
-                />
-              </div>
+              {/* Emoji hero */}
+              {(() => {
+                const style = COUNTRY_STYLES[detailProduct.country] || COUNTRY_STYLES["Japón"];
+                return (
+                  <div className={`aspect-video bg-gradient-to-br ${style.from} ${style.to} border-b ${style.border} flex items-center justify-center`}>
+                    <span className="text-9xl select-none">{detailProduct.emoji}</span>
+                  </div>
+                );
+              })()}
               <div className="p-6 space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -129,7 +130,6 @@ export default function Products() {
                   className="pl-9 bg-background border-white/10"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  data-testid="input-search-products"
                 />
               </div>
               <div>
@@ -139,7 +139,6 @@ export default function Products() {
                     <button
                       key={cat}
                       onClick={() => setFilterCategory(cat)}
-                      data-testid={`filter-category-${cat}`}
                       className={`block w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                         filterCategory === cat
                           ? "bg-primary text-white font-bold"
@@ -158,7 +157,6 @@ export default function Products() {
                     <button
                       key={country}
                       onClick={() => setFilterCountry(country)}
-                      data-testid={`filter-country-${country}`}
                       className={`block w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                         filterCountry === country
                           ? "bg-secondary text-black font-bold"
@@ -206,28 +204,31 @@ export default function Products() {
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredProducts.map((product, i) => {
                 const added = addedIds.has(product.id);
+                const style = COUNTRY_STYLES[product.country] || COUNTRY_STYLES["Japón"];
                 return (
                   <motion.div
                     key={product.id}
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: i * 0.04 }}
+                    transition={{ delay: i * 0.03 }}
                     className="group relative bg-card border border-white/5 rounded-2xl overflow-hidden hover:border-primary/40 transition-all flex flex-col"
-                    data-testid={`card-product-${product.id}`}
                   >
-                    <div className="aspect-square bg-black/40 p-6 relative overflow-hidden flex items-center justify-center">
-                      <motion.img
-                        src={product.img}
-                        alt={product.name}
-                        className="w-full h-full object-contain relative z-20 transition-transform duration-500 group-hover:scale-110"
-                        onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/logo.jpeg"; }}
-                      />
+                    {/* Emoji Image Card */}
+                    <div className={`aspect-square bg-gradient-to-br ${style.from} ${style.to} border-b ${style.border} relative flex items-center justify-center overflow-hidden`}>
+                      <motion.span
+                        className="text-8xl select-none z-10 relative transition-transform duration-500 group-hover:scale-110 inline-block"
+                      >
+                        {product.emoji}
+                      </motion.span>
+                      {/* Soft glow */}
+                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-white/5 transition-opacity duration-300" />
+                      {/* Country badge */}
                       <div className="absolute top-3 left-3 z-20">
                         <span className="bg-background/80 backdrop-blur-sm border border-white/10 text-xs font-bold px-2 py-1 rounded text-white">
                           {product.country}
                         </span>
                       </div>
-                      {/* Quick view button */}
+                      {/* Info button */}
                       <button
                         onClick={() => setDetailProduct(product)}
                         className="absolute bottom-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity bg-white/10 backdrop-blur-sm border border-white/20 rounded-full p-2 text-white hover:bg-white/20"
@@ -236,6 +237,7 @@ export default function Products() {
                         <Info className="w-4 h-4" />
                       </button>
                     </div>
+
                     <div className="p-5 flex flex-col flex-grow">
                       <p className="text-secondary font-medium text-xs mb-1">{product.category}</p>
                       <h3 className="text-base font-bold text-white mb-2 line-clamp-2 leading-snug flex-grow">
@@ -249,7 +251,6 @@ export default function Products() {
                         <Button
                           size="sm"
                           onClick={() => handleAdd(product)}
-                          data-testid={`button-add-${product.id}`}
                           className={`rounded-full font-bold gap-1.5 transition-all ${
                             added
                               ? "bg-green-600 hover:bg-green-700 text-white"

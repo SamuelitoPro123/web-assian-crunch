@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from "react
 import {
   CartItem,
   Order,
+  PaymentMethod,
   getCart,
   addToCart as addToCartLib,
   removeFromCart as removeFromCartLib,
@@ -21,7 +22,7 @@ interface CartContextType {
   addItem: (product: Omit<CartItem, "quantity">) => void;
   removeItem: (id: number) => void;
   updateQty: (id: number, qty: number) => void;
-  checkout: () => Order | null;
+  checkout: (method: PaymentMethod, detail: string) => Order | null;
   lastOrder: Order | null;
   clearLastOrder: () => void;
 }
@@ -74,9 +75,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     refresh();
   }
 
-  function checkout(): Order | null {
+  function checkout(method: PaymentMethod, detail: string): Order | null {
     if (!user || items.length === 0) return null;
-    const order = placeOrderLib(user.id, user.name, user.email, items);
+    const order = placeOrderLib(user.id, user.name, user.email, items, method, detail);
     setItems([]);
     setLastOrder(order);
     setShowCart(false);
