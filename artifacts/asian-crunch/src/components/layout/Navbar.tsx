@@ -1,18 +1,23 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X, ShoppingCart, Search } from "lucide-react";
+import { Menu, X, ShoppingCart, LogIn, LogOut, User, BarChart3 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
+import { MusicPlayer } from "@/components/MusicPlayer";
+import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/contexts/CartContext";
+import { motion, AnimatePresence } from "framer-motion";
 
 export function Navbar() {
   const [location] = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const { user, logout, openAuthModal } = useAuth();
+  const { count, openCart } = useCart();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -53,28 +58,111 @@ export function Navbar() {
           </nav>
 
           {/* Actions */}
-          <div className="hidden lg:flex items-center gap-4">
-            <Button variant="ghost" size="icon" className="text-foreground hover:text-secondary rounded-full">
-              <Search className="w-5 h-5" />
-            </Button>
-            <Button variant="ghost" size="icon" className="text-foreground hover:text-secondary rounded-full relative">
-              <ShoppingCart className="w-5 h-5" />
-              <span className="absolute top-0 right-0 w-4 h-4 bg-primary text-[10px] font-bold flex items-center justify-center rounded-full text-white">
-                3
-              </span>
-            </Button>
+          <div className="hidden lg:flex items-center gap-3">
+            <MusicPlayer />
+
+            {/* Cart */}
+            <button
+              onClick={openCart}
+              className="relative flex items-center justify-center w-9 h-9 rounded-full bg-white/5 border border-white/10 text-foreground hover:text-secondary hover:border-secondary/50 transition-all"
+              data-testid="button-open-cart"
+            >
+              <ShoppingCart className="w-4 h-4" />
+              <AnimatePresence>
+                {count > 0 && (
+                  <motion.span
+                    key={count}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-[9px] font-bold flex items-center justify-center rounded-full text-white"
+                  >
+                    {count > 9 ? "9+" : count}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
+
+            {/* User */}
+            {user ? (
+              <div className="relative">
+                <button
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 hover:border-white/30 transition-all"
+                  data-testid="button-user-menu"
+                >
+                  <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+                    <User className="w-3 h-3 text-white" />
+                  </div>
+                  <span className="text-white text-sm font-medium">{user.name.split(" ")[0]}</span>
+                </button>
+                <AnimatePresence>
+                  {userMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                      className="absolute right-0 top-full mt-2 w-48 bg-card border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+                      onMouseLeave={() => setUserMenuOpen(false)}
+                    >
+                      <div className="p-3 border-b border-white/10">
+                        <p className="text-white text-sm font-semibold">{user.name}</p>
+                        <p className="text-muted-foreground text-xs truncate">{user.email}</p>
+                      </div>
+                      <Link href="/estadisticas">
+                        <button
+                          onClick={() => setUserMenuOpen(false)}
+                          className="flex items-center gap-2 w-full px-4 py-2.5 text-sm text-white hover:bg-white/5 transition-colors"
+                        >
+                          <BarChart3 className="w-4 h-4 text-primary" /> Estadísticas
+                        </button>
+                      </Link>
+                      <button
+                        onClick={() => { logout(); setUserMenuOpen(false); }}
+                        className="flex items-center gap-2 w-full px-4 py-2.5 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
+                        data-testid="button-logout"
+                      >
+                        <LogOut className="w-4 h-4" /> Cerrar Sesión
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <Button
+                onClick={openAuthModal}
+                variant="outline"
+                className="border-white/20 text-white hover:bg-white/5 rounded-full gap-2 text-sm px-4"
+                data-testid="button-login"
+              >
+                <LogIn className="w-4 h-4" /> Iniciar Sesión
+              </Button>
+            )}
+
             <Link href="/productos">
-              <Button className="bg-primary text-white hover:bg-primary/90 font-semibold rounded-full px-6 shadow-[0_0_15px_rgba(220,38,38,0.5)]">
+              <Button
+                className="bg-primary text-white hover:bg-primary/90 font-semibold rounded-full px-6 shadow-[0_0_15px_rgba(220,38,38,0.5)]"
+                data-testid="button-buy-now"
+              >
                 Comprar Ahora
               </Button>
             </Link>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <div className="flex items-center gap-4 lg:hidden">
-            <Button variant="ghost" size="icon" className="text-foreground relative">
+          {/* Mobile */}
+          <div className="flex items-center gap-3 lg:hidden">
+            <MusicPlayer />
+            <button
+              onClick={openCart}
+              className="relative text-foreground"
+              data-testid="button-mobile-cart"
+            >
               <ShoppingCart className="w-5 h-5" />
-            </Button>
+              {count > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-[9px] font-bold flex items-center justify-center rounded-full text-white">
+                  {count}
+                </span>
+              )}
+            </button>
             <Button
               variant="ghost"
               size="icon"
@@ -88,30 +176,68 @@ export function Navbar() {
       </div>
 
       {/* Mobile Nav */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 w-full bg-background border-b border-white/10 shadow-xl py-4 px-4 flex flex-col gap-4">
-          {navLinks.map((link) => (
-            <Link key={link.name} href={link.href}>
-              <span
-                onClick={() => setMobileMenuOpen(false)}
-                className={`block text-lg font-medium py-2 transition-colors hover:text-secondary ${
-                  location === link.href ? "text-secondary font-bold" : "text-foreground"
-                }`}
-              >
-                {link.name}
-              </span>
-            </Link>
-          ))}
-          <Link href="/productos">
-            <Button
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full mt-4 bg-primary text-white hover:bg-primary/90 font-bold rounded-full py-6 text-lg"
-            >
-              Comprar Ahora
-            </Button>
-          </Link>
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="lg:hidden overflow-hidden absolute top-full left-0 w-full bg-background border-b border-white/10 shadow-xl"
+          >
+            <div className="py-4 px-4 flex flex-col gap-1">
+              {navLinks.map((link) => (
+                <Link key={link.name} href={link.href}>
+                  <span
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`block text-lg font-medium py-2.5 px-3 rounded-xl transition-colors ${
+                      location === link.href
+                        ? "text-secondary bg-secondary/10 font-bold"
+                        : "text-foreground hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    {link.name}
+                  </span>
+                </Link>
+              ))}
+              <Link href="/estadisticas">
+                <span
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2 text-lg font-medium py-2.5 px-3 rounded-xl text-foreground hover:bg-white/5 hover:text-white transition-colors"
+                >
+                  <BarChart3 className="w-5 h-5 text-primary" /> Estadísticas
+                </span>
+              </Link>
+              <div className="flex gap-2 mt-3 pt-3 border-t border-white/10">
+                {user ? (
+                  <Button
+                    onClick={() => { logout(); setMobileMenuOpen(false); }}
+                    variant="outline"
+                    className="flex-1 border-white/10 text-red-400 rounded-full gap-2"
+                  >
+                    <LogOut className="w-4 h-4" /> Cerrar Sesión
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => { openAuthModal(); setMobileMenuOpen(false); }}
+                    variant="outline"
+                    className="flex-1 border-white/10 text-white rounded-full gap-2"
+                  >
+                    <LogIn className="w-4 h-4" /> Iniciar Sesión
+                  </Button>
+                )}
+                <Link href="/productos" className="flex-1">
+                  <Button
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full bg-primary text-white hover:bg-primary/90 font-bold rounded-full"
+                  >
+                    Comprar Ahora
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
