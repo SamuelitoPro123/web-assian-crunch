@@ -59,24 +59,29 @@ export default function Products() {
               onClick={(e) => e.stopPropagation()}
               className="bg-card border border-white/10 rounded-3xl overflow-hidden max-w-md w-full shadow-2xl"
             >
-              {/* Emoji hero */}
-              {(() => {
-                const style = COUNTRY_STYLES[detailProduct.country] || COUNTRY_STYLES["Japón"];
-                return (
-                  <div className={`aspect-video bg-gradient-to-br ${style.from} ${style.to} border-b ${style.border} flex items-center justify-center`}>
-                    <span className="text-9xl select-none">{detailProduct.emoji}</span>
-                  </div>
-                );
-              })()}
+              <div className="aspect-video overflow-hidden relative">
+                <img
+                  src={detailProduct.img}
+                  alt={detailProduct.name}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = "/logo.jpeg";
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <button
+                  onClick={() => setDetailProduct(null)}
+                  className="absolute top-3 right-3 bg-black/50 backdrop-blur-sm rounded-full p-1.5 text-white hover:bg-black/70 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
               <div className="p-6 space-y-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-secondary text-xs font-bold uppercase tracking-wide">{detailProduct.category} · {detailProduct.country}</p>
-                    <h3 className="text-white font-display text-xl font-bold mt-1">{detailProduct.name}</h3>
-                  </div>
-                  <button onClick={() => setDetailProduct(null)} className="text-muted-foreground hover:text-white mt-1">
-                    <X className="w-5 h-5" />
-                  </button>
+                <div>
+                  <p className="text-secondary text-xs font-bold uppercase tracking-wide">
+                    {detailProduct.category} · {detailProduct.country}
+                  </p>
+                  <h3 className="text-white font-display text-xl font-bold mt-1">{detailProduct.name}</h3>
                 </div>
                 <p className="text-muted-foreground text-sm leading-relaxed">{detailProduct.description}</p>
                 <div className="flex items-center justify-between pt-2 border-t border-white/5">
@@ -182,7 +187,7 @@ export default function Products() {
 
         {/* Product Grid */}
         <div className="lg:w-3/4">
-          <div className="mb-6 flex justify-between items-center">
+          <div className="mb-6">
             <p className="text-muted-foreground">
               Mostrando <span className="text-white font-bold">{filteredProducts.length}</span> de{" "}
               <span className="text-white font-bold">{PRODUCT_DATA.length}</span> productos
@@ -213,25 +218,35 @@ export default function Products() {
                     transition={{ delay: i * 0.03 }}
                     className="group relative bg-card border border-white/5 rounded-2xl overflow-hidden hover:border-primary/40 transition-all flex flex-col"
                   >
-                    {/* Emoji Image Card */}
-                    <div className={`aspect-square bg-gradient-to-br ${style.from} ${style.to} border-b ${style.border} relative flex items-center justify-center overflow-hidden`}>
-                      <motion.span
-                        className="text-8xl select-none z-10 relative transition-transform duration-500 group-hover:scale-110 inline-block"
-                      >
-                        {product.emoji}
-                      </motion.span>
-                      {/* Soft glow */}
-                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-white/5 transition-opacity duration-300" />
+                    {/* Real product photo */}
+                    <div className="aspect-square relative overflow-hidden">
+                      <img
+                        src={product.img}
+                        alt={product.name}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        onError={(e) => {
+                          const el = e.currentTarget as HTMLImageElement;
+                          el.src = "/logo.jpeg";
+                          el.className = "w-full h-full object-contain p-8";
+                        }}
+                      />
+                      {/* Subtle overlay */}
+                      <div className={`absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent`} />
+
                       {/* Country badge */}
-                      <div className="absolute top-3 left-3 z-20">
-                        <span className="bg-background/80 backdrop-blur-sm border border-white/10 text-xs font-bold px-2 py-1 rounded text-white">
+                      <div className="absolute top-3 left-3 z-10">
+                        <span className="bg-background/80 backdrop-blur-sm border border-white/20 text-xs font-bold px-2 py-1 rounded-lg text-white shadow-sm">
                           {product.country}
                         </span>
                       </div>
-                      {/* Info button */}
+
+                      {/* Color accent stripe based on country */}
+                      <div className={`absolute top-0 right-0 w-1 h-full bg-gradient-to-b ${style.from.replace("from-", "from-").replace("/60", "")} ${style.to.replace("to-", "to-").replace("/80", "")} opacity-60`} />
+
+                      {/* Info button on hover */}
                       <button
                         onClick={() => setDetailProduct(product)}
-                        className="absolute bottom-3 right-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity bg-white/10 backdrop-blur-sm border border-white/20 rounded-full p-2 text-white hover:bg-white/20"
+                        className="absolute bottom-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 backdrop-blur-sm border border-white/20 rounded-full p-2 text-white hover:bg-black/80"
                         title="Ver detalle"
                       >
                         <Info className="w-4 h-4" />

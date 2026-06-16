@@ -7,7 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCart } from "@/contexts/CartContext";
-import { formatLempiras, COUNTRY_STYLES } from "@/lib/data";
+import { formatLempiras } from "@/lib/data";
 import { PaymentMethod } from "@/lib/cart";
 
 type Step = "cart" | "payment";
@@ -68,10 +68,6 @@ export function CartDrawer() {
     setTimeout(resetPayment, 400);
   }
 
-  function goToPayment() {
-    setStep("payment");
-  }
-
   function formatCardNumber(val: string) {
     return val.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
   }
@@ -85,7 +81,12 @@ export function CartDrawer() {
   function canConfirm(): boolean {
     if (!selectedMethod) return false;
     if (selectedMethod === "card") {
-      return cardName.length > 2 && cardNumber.replace(/\s/g, "").length === 16 && cardExpiry.length === 5 && cardCvv.length === 3;
+      return (
+        cardName.length > 2 &&
+        cardNumber.replace(/\s/g, "").length === 16 &&
+        cardExpiry.length === 5 &&
+        cardCvv.length === 3
+      );
     }
     return true;
   }
@@ -150,7 +151,6 @@ export function CartDrawer() {
               </button>
             </div>
 
-            {/* STEP: CART */}
             <AnimatePresence mode="wait">
               {step === "cart" ? (
                 <motion.div
@@ -171,50 +171,55 @@ export function CartDrawer() {
                     </div>
                   ) : (
                     <AnimatePresence initial={false}>
-                      {items.map((item) => {
-                        const style = COUNTRY_STYLES[item.country] || COUNTRY_STYLES["Japón"];
-                        return (
-                          <motion.div
-                            key={item.id}
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20, height: 0 }}
-                            className="bg-background border border-white/5 rounded-2xl p-4 flex gap-4"
-                          >
-                            <div className={`w-16 h-16 bg-gradient-to-br ${style.from} ${style.to} border ${style.border} rounded-xl flex items-center justify-center flex-shrink-0 text-3xl`}>
-                              {item.emoji}
+                      {items.map((item) => (
+                        <motion.div
+                          key={item.id}
+                          initial={{ opacity: 0, x: 20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -20, height: 0 }}
+                          className="bg-background border border-white/5 rounded-2xl p-4 flex gap-4"
+                        >
+                          <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-black/40">
+                            <img
+                              src={item.img}
+                              alt={item.name}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                const el = e.currentTarget as HTMLImageElement;
+                                el.src = "/logo.jpeg";
+                                el.className = "w-full h-full object-contain p-2";
+                              }}
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-white font-semibold text-sm line-clamp-2 leading-tight">{item.name}</p>
+                            <p className="text-muted-foreground text-xs mt-0.5">{item.country}</p>
+                            <p className="text-secondary font-bold text-sm mt-1">{formatLempiras(item.price)}</p>
+                            <div className="flex items-center gap-2 mt-2">
+                              <button
+                                onClick={() => updateQty(item.id, item.quantity - 1)}
+                                className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="text-white font-bold text-sm w-5 text-center">{item.quantity}</span>
+                              <button
+                                onClick={() => updateQty(item.id, item.quantity + 1)}
+                                className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                              <button onClick={() => removeItem(item.id)} className="ml-auto text-red-400 hover:text-red-300 transition-colors">
+                                <Trash2 className="w-4 h-4" />
+                              </button>
                             </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-white font-semibold text-sm line-clamp-2 leading-tight">{item.name}</p>
-                              <p className="text-muted-foreground text-xs mt-0.5">{item.country}</p>
-                              <p className="text-secondary font-bold text-sm mt-1">{formatLempiras(item.price)}</p>
-                              <div className="flex items-center gap-2 mt-2">
-                                <button
-                                  onClick={() => updateQty(item.id, item.quantity - 1)}
-                                  className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
-                                >
-                                  <Minus className="w-3 h-3" />
-                                </button>
-                                <span className="text-white font-bold text-sm w-5 text-center">{item.quantity}</span>
-                                <button
-                                  onClick={() => updateQty(item.id, item.quantity + 1)}
-                                  className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
-                                >
-                                  <Plus className="w-3 h-3" />
-                                </button>
-                                <button onClick={() => removeItem(item.id)} className="ml-auto text-red-400 hover:text-red-300 transition-colors">
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </div>
-                          </motion.div>
-                        );
-                      })}
+                          </div>
+                        </motion.div>
+                      ))}
                     </AnimatePresence>
                   )}
                 </motion.div>
               ) : (
-                /* STEP: PAYMENT */
                 <motion.div
                   key="payment"
                   initial={{ opacity: 0, x: 20 }}
@@ -224,7 +229,6 @@ export function CartDrawer() {
                 >
                   <p className="text-muted-foreground text-sm">Selecciona cómo quieres pagar tu pedido:</p>
 
-                  {/* Payment method selector */}
                   <div className="space-y-3">
                     {PAYMENT_OPTIONS.map((opt) => (
                       <button
@@ -254,7 +258,6 @@ export function CartDrawer() {
                     ))}
                   </div>
 
-                  {/* Card form */}
                   <AnimatePresence>
                     {selectedMethod === "card" && (
                       <motion.div
@@ -308,7 +311,7 @@ export function CartDrawer() {
                       >
                         <div className="bg-purple-900/20 border border-purple-500/20 rounded-2xl p-4 space-y-2">
                           <p className="text-white font-semibold text-sm">Datos para transferencia:</p>
-                          <div className="space-y-1 text-sm">
+                          <div className="space-y-1.5 text-sm">
                             <div className="flex justify-between"><span className="text-muted-foreground">Banco:</span><span className="text-white">Banco Atlántida</span></div>
                             <div className="flex justify-between"><span className="text-muted-foreground">Cuenta:</span><span className="text-white font-mono">1234-5678-9012</span></div>
                             <div className="flex justify-between"><span className="text-muted-foreground">Nombre:</span><span className="text-white">Asian Crunch S.A.</span></div>
@@ -341,7 +344,6 @@ export function CartDrawer() {
               )}
             </AnimatePresence>
 
-            {/* Footer */}
             {items.length > 0 && (
               <div className="border-t border-white/10 p-6 space-y-4 flex-shrink-0">
                 <div className="space-y-2">
@@ -361,7 +363,7 @@ export function CartDrawer() {
 
                 {step === "cart" ? (
                   <Button
-                    onClick={goToPayment}
+                    onClick={() => setStep("payment")}
                     className="w-full bg-primary hover:bg-primary/90 text-white font-bold rounded-full py-6 text-base shadow-[0_0_20px_rgba(220,38,38,0.4)] flex items-center justify-center gap-2"
                   >
                     Elegir Método de Pago <ArrowRight className="w-5 h-5" />
