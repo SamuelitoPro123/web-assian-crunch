@@ -1,12 +1,18 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X, ShoppingCart, LogIn, LogOut, User, BarChart3 } from "lucide-react";
+import { Menu, X, ShoppingCart, LogIn, LogOut, User, BarChart3, Zap, Sparkles, Crown } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { MusicPlayer } from "@/components/MusicPlayer";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { motion, AnimatePresence } from "framer-motion";
+
+const PLAN_BADGE: Record<string, { icon: React.ReactNode; color: string; label: string }> = {
+  basic:   { icon: <Zap className="w-3 h-3" />,      color: "bg-blue-500",   label: "Starter" },
+  premium: { icon: <Sparkles className="w-3 h-3" />, color: "bg-yellow-500", label: "Master" },
+  vip:     { icon: <Crown className="w-3 h-3" />,    color: "bg-primary",    label: "VIP" },
+};
 
 export function Navbar() {
   const [location] = useLocation();
@@ -92,12 +98,24 @@ export function Navbar() {
                   className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 hover:border-white/30 transition-all"
                   data-testid="button-user-menu"
                 >
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center ${user.isAdmin ? "bg-yellow-500" : "bg-primary"}`}>
-                    <User className="w-3 h-3 text-white" />
+                  <div className="relative">
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center ${user.isAdmin ? "bg-yellow-500" : "bg-primary"}`}>
+                      <User className="w-3 h-3 text-white" />
+                    </div>
+                    {user.subscription && !user.isAdmin && PLAN_BADGE[user.subscription.plan] && (
+                      <div className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center ${PLAN_BADGE[user.subscription.plan].color} ring-1 ring-background`}>
+                        {PLAN_BADGE[user.subscription.plan].icon}
+                      </div>
+                    )}
                   </div>
                   <span className="text-white text-sm font-medium">
                     {user.isAdmin ? "Admin" : user.name.split(" ")[0]}
                   </span>
+                  {user.subscription && !user.isAdmin && PLAN_BADGE[user.subscription.plan] && (
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${PLAN_BADGE[user.subscription.plan].color} text-white`}>
+                      {PLAN_BADGE[user.subscription.plan].label}
+                    </span>
+                  )}
                 </button>
                 <AnimatePresence>
                   {userMenuOpen && (
@@ -114,6 +132,11 @@ export function Navbar() {
                         {user.isAdmin && (
                           <span className="inline-block mt-1 text-[10px] font-bold text-yellow-400 bg-yellow-400/10 px-2 py-0.5 rounded-full">
                             ADMINISTRADOR
+                          </span>
+                        )}
+                        {user.subscription && !user.isAdmin && PLAN_BADGE[user.subscription.plan] && (
+                          <span className={`inline-flex items-center gap-1 mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${PLAN_BADGE[user.subscription.plan].color} text-white`}>
+                            {PLAN_BADGE[user.subscription.plan].icon} {user.subscription.planName}
                           </span>
                         )}
                       </div>

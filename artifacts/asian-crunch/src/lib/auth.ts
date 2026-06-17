@@ -1,3 +1,13 @@
+export type SubscriptionPlan = "basic" | "premium" | "vip";
+
+export interface Subscription {
+  plan: SubscriptionPlan;
+  planName: string;
+  price: number;
+  since: string;
+  nextBilling: string;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -5,7 +15,14 @@ export interface User {
   password: string;
   isAdmin: boolean;
   createdAt: string;
+  subscription?: Subscription;
 }
+
+const PLAN_META: Record<SubscriptionPlan, { name: string; price: number }> = {
+  basic:   { name: "Otaku Starter",  price: 199 },
+  premium: { name: "Crunch Master",  price: 349 },
+  vip:     { name: "Emperador VIP",  price: 549 },
+};
 
 function getUsers(): User[] {
   try {
@@ -13,6 +30,10 @@ function getUsers(): User[] {
   } catch {
     return [];
   }
+}
+
+function saveUsers(users: User[]) {
+  localStorage.setItem("ac_users", JSON.stringify(users));
 }
 
 export function seedAdminUser() {
@@ -28,7 +49,7 @@ export function seedAdminUser() {
       createdAt: new Date().toISOString(),
     };
     users.push(admin);
-    localStorage.setItem("ac_users", JSON.stringify(users));
+    saveUsers(users);
   }
 }
 
@@ -59,7 +80,7 @@ export function registerUser(name: string, email: string, password: string): Use
     createdAt: new Date().toISOString(),
   };
   users.push(user);
-  localStorage.setItem("ac_users", JSON.stringify(users));
+  saveUsers(users);
   localStorage.setItem("ac_current_user", user.id);
   bumpStat("users_registered");
   return user;
@@ -77,6 +98,37 @@ export function loginUser(email: string, password: string): User | string {
 
 export function logoutUser() {
   localStorage.removeItem("ac_current_user");
+}
+
+export function subscribeToPlan(userId: string, plan: SubscriptionPlan): User | null {
+  const users = getUsers();
+  const idx = users.findIndex((u) => u.id === userId);
+  if (idx === -1) return null;
+
+  const now = new Date();
+  const next = new Date(now);
+  next.setMonth(next.getMonth() + 1);
+
+  const meta = PLAN_META[plan];
+  users[idx].subscription = {
+    plan,
+    planName: meta.name,
+    price: meta.price,
+    since: now.toISOString(),
+    nextBilling: next.toISOString(),
+  };
+  saveUsers(users);
+  bumpStat("subscriptions");
+  return users[idx];
+}
+
+export function cancelSubscription(userId: string): User | null {
+  const users = getUsers();
+  const idx = users.findIndex((u) => u.id === userId);
+  if (idx === -1) return null;
+  delete users[idx].subscription;
+  saveUsers(users);
+  return users[idx];
 }
 
 export function getTotalUsers(): number {
