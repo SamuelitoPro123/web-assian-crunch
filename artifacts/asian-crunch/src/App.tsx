@@ -21,6 +21,8 @@ import About from "@/pages/About";
 import Contact from "@/pages/Contact";
 import Terms from "@/pages/Terms";
 import Privacy from "@/pages/Privacy";
+import FAQ from "@/pages/FAQ";
+import Policies from "@/pages/Policies";
 import Estadisticas from "@/pages/Estadisticas";
 import NotFound from "@/pages/not-found";
 
@@ -49,6 +51,8 @@ function Router() {
         <Route path="/contacto" component={Contact} />
         <Route path="/terminos" component={Terms} />
         <Route path="/privacidad" component={Privacy} />
+        <Route path="/preguntas-frecuentes" component={FAQ} />
+        <Route path="/politicas" component={Policies} />
         <Route path="/estadisticas" component={Estadisticas} />
         <Route component={NotFound} />
       </Switch>

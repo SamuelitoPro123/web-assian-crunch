@@ -51,12 +51,14 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="font-display font-bold text-lg mb-6 text-white">Soporte</h4>
+            <h4 className="font-display font-bold text-lg mb-6 text-white">Soporte & Legal</h4>
             <ul className="space-y-3">
-              <li><span className="text-muted-foreground">Envios a toda Honduras</span></li>
-              <li><span className="text-muted-foreground">Tegucigalpa, SPS, Comayagua</span></li>
-              <li className="pt-2"><Link href="/terminos"><span className="text-muted-foreground hover:text-secondary transition-colors cursor-pointer">Términos de Uso</span></Link></li>
+              <li><Link href="/preguntas-frecuentes"><span className="text-muted-foreground hover:text-secondary transition-colors cursor-pointer">Preguntas Frecuentes</span></Link></li>
+              <li><Link href="/politicas"><span className="text-muted-foreground hover:text-secondary transition-colors cursor-pointer">Políticas de la Tienda</span></Link></li>
+              <li className="pt-1"><Link href="/terminos"><span className="text-muted-foreground hover:text-secondary transition-colors cursor-pointer">Términos de Uso</span></Link></li>
               <li><Link href="/privacidad"><span className="text-muted-foreground hover:text-secondary transition-colors cursor-pointer">Aviso de Privacidad</span></Link></li>
+              <li className="pt-1"><span className="text-muted-foreground text-xs">Envíos a toda Honduras</span></li>
+              <li><span className="text-muted-foreground text-xs">Tegucigalpa · SPS · Comayagua</span></li>
             </ul>
           </div>
 
